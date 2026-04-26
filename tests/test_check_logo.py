@@ -1,5 +1,5 @@
 import allure
-import constants
+from data import Urls
 from pages.check_logo import CheckLogo
 
 
@@ -10,9 +10,9 @@ class TestCheckLogo:
     )
     def test_scooter_logo(self, driver):
         scooter_logo = CheckLogo(driver)
-        scooter_logo.click_order_button()
         scooter_logo.click_scooter_button()
-        assert driver.current_url == constants.MAIN_URL
+        current_url = scooter_logo.get_current_url()
+        assert current_url == Urls.MAIN_URL
 
     @allure.title('Проверка URL Логотипа "Яндекс"')
     @allure.description(
@@ -20,8 +20,6 @@ class TestCheckLogo:
     )
     def test_yandex_url(self, driver):
         yandex_logo = CheckLogo(driver)
-        yandex_logo.click_order_button()
         yandex_logo.click_yandex_button()
-        yandex_logo.switching_to_the_tab(driver)
-        yandex_logo.wait_for_page_load()
-        assert driver.current_url == constants.DZEN_PAGE
+        current_url = yandex_logo.check_yandex_open_dzen()
+        assert Urls.DZEN_PAGE in current_url

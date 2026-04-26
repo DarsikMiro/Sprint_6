@@ -1,8 +1,8 @@
 import allure
 import pytest
-import constants
-from constants import *
+from data import TestData
 from pages.order_page import OrderPage
+from locators.order_page_locators import OrderPageLocators
 
 
 class TestOrderPage:
@@ -11,26 +11,24 @@ class TestOrderPage:
         "Проверяем весь флоу позитивного сценария с двумя наборами данных"
     )
     @pytest.mark.parametrize(
-        "button_position, order_data, color",
+        "button_position, order_data",
         [
-            ("top", constants.FIRST_ORDER, "black"),
-            ("bottom", constants.SECOND_ORDER, "grey"),
+            (OrderPageLocators.top_order_button, TestData.FIRST_ORDER),
+            (OrderPageLocators.bottom_order_button, TestData.SECOND_ORDER),
         ],
         ids=[
-            "Заказ через верхнюю кнопку, черный цвет",
-            "Заказ через нижнюю кнопку, серый цвет",
+            "Заказ через верхнюю кнопку",
+            "Заказ через нижнюю кнопку",
         ],
     )
-    def test_order_flow(self, driver, button_position, order_data, color):
+    def test_order_flow(self, driver, button_position, order_data):
         order_page = OrderPage(driver)
+        order_page.accept_cookies()
 
-        # Шаг 1: Клик по кнопке "Заказать"
-        if button_position == "top":
-            order_page.click_top_button()
-        else:
-            order_page.click_bottom_button()
+        # Клик по кнопке Заказать
+        order_page.click_to_element(button_position)
 
-        # Шаг 2: Заполнение формы первого этапа
+        # Заполнение полей на первом этапе заказа
         order_page.fill_first_step(
             name=order_data["name"],
             surname=order_data["surname"],
@@ -39,24 +37,16 @@ class TestOrderPage:
             phone=order_data["phone"],
         )
 
-        # Шаг 3: Переход ко второму этапу
+        # Переход ко второму этапу
         order_page.click_button_next()
 
-        # Шаг 4: Заполнение формы второго этапа
-        order_page.date_of_delivery(order_data["date"])
-        order_page.rental_time("сутки")
+        # Заполнение формы второго этапа
+        order_page.fill_second_step(
+            day=order_data["day"], comment=order_data["comment"]
+        )
 
-        # Выбор цвета в зависимости от параметра
-        if color == "black":
-            order_page.checkbox_black_color()
-        else:
-            order_page.checkbox_grey_color()
+        # Подтверждение заказа
+        order_page.confirm()
 
-        order_page.comment_for_courier(order_data["comment"])
-
-        # Шаг 5: Подтверждение заказа
-        order_page.click_button_order()
-        order_page.click_button_confirmations()
-
-        # Шаг 6: Проверка успешного создания заказа
-        assert order_page.is_order_confirmed(), "Заказ не был оформлен"
+        # Проверка успешного создания заказа
+        assert "Заказ оформлен" in order_page.is_order_confirmed()

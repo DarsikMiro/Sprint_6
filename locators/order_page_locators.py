@@ -26,7 +26,7 @@ class OrderPageLocators:
 
     # Выбор станции метро
     metro_dropdown = (By.XPATH, '//input[@placeholder="* Станция метро"]')
-    metro_station = (By.XPATH, "//li[@data-index='0']")
+    metro_station_choice = (By.XPATH, "//li[@data-index='0']")
 
     # Срок аренды
     period_dropdown = (By.CSS_SELECTOR, "div.Dropdown-placeholder")
